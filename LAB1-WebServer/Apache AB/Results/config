@@ -1,0 +1,21 @@
+Experiment 1 — Without Load Balancer
+    Average ping latency -> 0.068 [ms]	 
+    HTTP response time 	 -> 0.099 [ms] (mean, across all concurrent requests)
+    Successful requests -> 2000 per client (2000 * 4) 
+    Service available after router failure? No
+
+Experiment 2 — With Load Balancer
+    Load Balancer - Round Robin 
+    Avg Ping Time ->0.072 ms (avg)
+    Throughput (requests/sec) 	 ->   Client_1-5857.48 /Client_2-7536.76 /Client_3-6505.40 / Client_4-8000.90 (4 Clients)
+    Number Active Servers -> 1 + 3 + 1 (LoadBalancer, Webservers, Webserver-Backup)
+    Service Available After Backend -> If loadbalancer failure, 4 servers failure or router failure -> Service Not Available || If only the 3 primary servers fail, but the loadbalancer is up and the backup server is up aswell -> Service Available
+
+
+
+Curl 
+Print
+        Router failure  
+        Backup
+        Round robin logs nginx access
+        

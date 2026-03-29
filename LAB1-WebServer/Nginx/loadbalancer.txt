@@ -1,0 +1,27 @@
+# /etc/nginx/nginx.conf
+user  nginx;
+worker_processes  auto;
+
+events {
+    worker_connections  1024;
+}
+
+http {
+    log_format upstreamlog '[$time_local] $remote_addr - $remote_user - $server_name $host to: $upstream_addr: $request $status upstream_response_time $upstream_response_time msec $msec request_time $request_time';
+
+    upstream backend {
+        server 10.0.2.110;
+        server 10.0.2.120;
+        server 10.0.2.130;
+            
+        server 10.0.2.200  backup;
+    }
+
+    server {
+        listen 80;
+        access_log /var/log/nginx/nginx-access.log upstreamlog;
+        location / {
+            proxy_pass http://backend;
+        }
+    }
+}

@@ -1,0 +1,105 @@
+services:
+  webserver_loadbalancer:
+    build: ./Nginx
+    privileged: true
+    volumes:
+    - ./Nginx/loadbalancer.txt:/etc/nginx/nginx.conf:ro
+    - ./Nginx/Logs:/var/log/nginx/:rw
+    deploy:
+      resources:
+        limits:
+          cpus: '0.80'
+          memory: 10M
+        reservations:
+          memory: 6M
+    ports:
+      - 80
+    networks:
+      server_net:
+        ipv4_address: 10.0.2.100    
+   
+  client:
+    build: ./Machine
+    privileged: true
+    volumes:
+    - ./Apache AB/Results/:/results/:rw
+    networks:
+      client_net:
+    deploy:
+      replicas: 4
+    command: sh -c "/sbin/ip route replace default via 10.0.1.254 && /root/script_client.sh"  # We force traffic to go through the router
+    tty: true
+    depends_on:
+      - router 
+
+  router:
+    build: ./Machine
+    container_name: router
+    hostname: router
+    privileged: true
+    networks:
+      client_net:
+        ipv4_address: 10.0.1.254
+      server_net:
+        ipv4_address: 10.0.2.254
+    
+
+
+  server1:
+    build: ./Nginx # In this case is a server 
+    privileged: true
+    volumes:
+    - ./Nginx/Metrics/S1:/results/:rw
+    networks:
+      server_net:
+        ipv4_address: 10.0.2.110
+   # command: /sbin/ip route replace default via 10.0.3.254
+    tty: true
+  
+
+  server2:
+    build: ./Nginx # In this case is a server 
+    privileged: true
+    volumes:
+    - ./Nginx/Metrics/S2:/results/:rw
+    networks:
+      server_net:
+        ipv4_address: 10.0.2.120
+   # command: /sbin/ip route replace default via 10.0.3.254
+    tty: true
+   
+
+  server3:
+    build: ./Nginx # In this case is a server 
+    privileged: true
+    volumes:
+    - ./Nginx/Metrics/S3:/results/:rw
+    networks:
+      server_net:
+        ipv4_address: 10.0.2.130
+   #command: /sbin/ip route replace default via 10.0.3.254
+    tty: true
+    
+  
+  backup:
+    build: ./Nginx #Backup Server
+    privileged: true
+    volumes:
+    - ./Nginx/Metrics/BCKUP:/results/:rw
+    networks:
+      server_net:
+        ipv4_address: 10.0.2.200
+    tty: true
+
+networks:
+  client_net:
+    ipam: # Ip/dns server discovery 
+      config:
+        - subnet: 10.0.1.0/24
+          gateway: 10.0.1.1
+
+  server_net:
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24
+          gateway: 10.0.2.1

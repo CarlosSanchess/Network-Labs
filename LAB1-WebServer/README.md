@@ -1,0 +1,8 @@
+## TODO
+
+- BackUp servers
+- 
+
+
+
+        log_format upstream_log '[$time_local] $remote_addr - $remote_user - $server_name $host to: $upstream_addr: $request $status upstream_response_time $upstream_response_time msec $msec request_time $request_time';
